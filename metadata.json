@@ -1,0 +1,6 @@
+{
+  "name": "Python 后端求职刷题作战室",
+  "description": "面向 Python 后端求职与 Inventory_Manager_test 实战的 1000 题刷题作战室与 16 天冲刺学习系统，覆盖 Python、Git 与 HTTP/REST/API。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
