@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, CheckCircle2, Play, Trash2 } from 'lucide-react';
 import type { Question, QuestionModule } from '../types/question';
-import type { QuestionUserRecord } from '../utils/practiceEngine';
+import { isInWrongBook, type QuestionUserRecord } from '../utils/practiceEngine';
 
 interface WrongBookViewProps {
   questions: Question[];
@@ -26,7 +26,7 @@ export const WrongBookView: React.FC<WrongBookViewProps> = ({
   const wrongList = useMemo(() => {
     return questions.filter((q) => {
       const rec = records[q.id];
-      if (!rec || !(rec.inWrongBook || rec.isCorrect === false)) return false;
+      if (!isInWrongBook(rec)) return false;
       if (moduleFilter !== 'ALL' && q.module !== moduleFilter) return false;
       return true;
     });

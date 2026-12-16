@@ -1269,7 +1269,7 @@ def analyze_error_logs(log_text: str, top_n: int = 3) -> dict:
     title: '面试口述：如何处理后端开发中的异常？EAFP 与 LBYL 怎么权衡？',
     prompt: '面试官提问：“在 Python 后端开发里，什么时候用 `if` 提前判断（LBYL），什么时候用 `try / except`（EAFP）？捕获异常又有哪些绝对不能碰的禁忌？”',
     answer: 'Python 社区偏好 EAFP（请求原谅比许可更容易）处理原子存在性、转换和文件竞态操作；LBYL 适用于高昂副作用操作前或明确业务规则前置校验。核心禁忌包括绝不裸抓 `except:` / 静默吞异常、绝不用异常替代普通正常控制流、并区分业务预期异常与系统未知 Bug。',
-    explanation: '综合考察 Pythonic 编码哲学与后端健壮性设计。',
+    explanation: 'EAFP 与 LBYL 的取舍取决于是否存在 TOCTOU 竞态窗口与异常频率：文件读写、字典单次查找和类型转换优先用 `try/except`（EAFP），避免“先检查后执行”带来的竞态漏洞与重复查询；而价格非正、库存不足等明确业务规则边界则适合用 `if` 前置拦截并主动抛出自定义业务异常（LBYL 早失败）。同时严禁裸 `except:` 或无日志吞异常，并坚持缩小 `try` 块粒度及使用 `raise ... from exc` 保留异常链。',
     objective: '用工程实例对比 EAFP vs LBYL，并列出清晰的后端异常处理红线',
     scenario: 'Python 综合闭卷收官面试题。',
     interviewQuestion: '追问：捕获底层第三方库或文件系统异常（比如 `FileNotFoundError`）后，准备转换成自己的业务异常抛出时，为什么建议写成 `raise ConfigLoadError(...) from exc`？',

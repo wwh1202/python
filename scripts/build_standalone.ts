@@ -611,7 +611,7 @@ function buildHtml(questionsJson: string, studyPlanJson: string): string {
           if (rec.mastered) { stats.mastered += 1; ms.mastered += 1; ts.mastered += 1; }
           if (rec.toReview) stats.toReview += 1;
           if (rec.bookmarked) stats.bookmarked += 1;
-          if (rec.inWrongBook || rec.isCorrect === false) stats.wrongBook += 1;
+          if (rec.inWrongBook) stats.wrongBook += 1;
           if (isObjective(q) && rec.attempts > 0 && rec.isCorrect !== undefined) {
             stats.objAttempted += 1; ms.objA += 1;
             if (rec.isCorrect) { stats.objCorrect += 1; ms.objC += 1; }
@@ -640,7 +640,7 @@ function buildHtml(questionsJson: string, studyPlanJson: string): string {
         if (c.status === '已掌握' && !(rec && rec.mastered)) return false;
         if (c.status === '待复习' && !(rec && rec.toReview)) return false;
         if (c.onlyBookmarked && !(rec && rec.bookmarked)) return false;
-        if (c.onlyWrongBook && !(rec && (rec.inWrongBook || rec.isCorrect === false))) return false;
+        if (c.onlyWrongBook && !(rec && rec.inWrongBook)) return false;
         if (s) {
           var hay = (q.id + ' ' + q.title + ' ' + q.topic + ' ' + q.prompt + ' ' + q.scenario).toLowerCase();
           if (hay.indexOf(s) === -1) return false;
@@ -841,7 +841,7 @@ function buildHtml(questionsJson: string, studyPlanJson: string): string {
     function startWrongRetry(mod) {
       var list = QUESTIONS.filter(function(q) {
         var r = getRecord(q.id);
-        if (!r || !(r.inWrongBook || r.isCorrect === false)) return false;
+        if (!r || !r.inWrongBook) return false;
         if (mod !== 'ALL' && q.module !== mod) return false;
         return true;
       });
@@ -1241,7 +1241,7 @@ function buildHtml(questionsJson: string, studyPlanJson: string): string {
     function renderWrongBook() {
       var list = QUESTIONS.filter(function(q) {
         var r = getRecord(q.id);
-        if (!r || !(r.inWrongBook || r.isCorrect === false)) return false;
+        if (!r || !r.inWrongBook) return false;
         if (state.wrongModule !== 'ALL' && q.module !== state.wrongModule) return false;
         return true;
       });
@@ -1261,7 +1261,7 @@ function buildHtml(questionsJson: string, studyPlanJson: string): string {
             '<div><div class="meta-line"><strong class="mono">' + esc(q.id) + '</strong><span>·</span><span>' + esc(q.module + ' · ' + q.topic) + '</span><span>·</span><span style="color:#9f1239">错 ' + r.wrongCount + ' 次</span></div>' +
             '<div style="font-weight:600;margin:4px 0">' + esc(q.title) + '</div>' +
             '<div style="font-size:12px;color:#475569">上次作答：<span class="mono">' + esc(Array.isArray(r.userAnswer) ? r.userAnswer.join(', ') : r.userAnswer) + '</span> | 标准答案：<span class="mono">' + esc(Array.isArray(q.answer) ? q.answer.join(', ') : q.answer) + '</span></div></div>' +
-            '<div class="row-wrap"><button type="button" class="btn btn-dark" data-wb-open="' + esc(q.id) + '">单题重做</button><button type="button" class="btn" data-wb-master="' + esc(q.id) + '">标记已掌握</button></div>' +
+            '<div class="row-wrap"><button type="button" class="btn btn-dark" data-wb-open="' + esc(q.id) + '">单题重做</button><button type="button" class="btn" data-wb-master="' + esc(q.id) + '">标记已掌握</button><button type="button" class="btn" data-wb-remove="' + esc(q.id) + '">移出</button></div>' +
           '</div>';
         }).join('') + '</div>';
       }
@@ -1286,6 +1286,13 @@ function buildHtml(questionsJson: string, studyPlanJson: string): string {
         b.onclick = function() {
           var r = ensureRecord(b.getAttribute('data-wb-master'));
           r.mastered = true; r.inWrongBook = false; r.toReview = false; r.attempts = Math.max(1, r.attempts);
+          saveProgress(); render();
+        };
+      });
+      document.querySelectorAll('[data-wb-remove]').forEach(function(b) {
+        b.onclick = function() {
+          var r = ensureRecord(b.getAttribute('data-wb-remove'));
+          r.inWrongBook = false;
           saveProgress(); render();
         };
       });

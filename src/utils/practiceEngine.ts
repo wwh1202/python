@@ -156,6 +156,10 @@ export function gradeObjectiveAnswer(
   return { isCorrect: matched, normalizedUser: normUser };
 }
 
+export function isInWrongBook(rec?: QuestionUserRecord): boolean {
+  return Boolean(rec?.inWrongBook);
+}
+
 export function getQuestionDerivedStatus(rec?: QuestionUserRecord): Exclude<PracticeStatusFilter, 'ALL'> {
   if (!rec) return '未做';
   if (rec.mastered) return '已掌握';
@@ -207,7 +211,7 @@ export function filterQuestions(
     if (criteria.onlyBookmarked && !rec?.bookmarked) {
       return false;
     }
-    if (criteria.onlyWrongBook && !(rec && (rec.inWrongBook || rec.isCorrect === false))) {
+    if (criteria.onlyWrongBook && !isInWrongBook(rec)) {
       return false;
     }
     if (searchLower) {
@@ -423,7 +427,7 @@ export function computeStudyStats(
       }
       if (rec.toReview) toReviewCount += 1;
       if (rec.bookmarked) bookmarkedCount += 1;
-      if (rec.inWrongBook || rec.isCorrect === false) {
+      if (isInWrongBook(rec)) {
         wrongBookCount += 1;
         mStat.wrongBook += 1;
       }

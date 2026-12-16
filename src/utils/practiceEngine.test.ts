@@ -10,6 +10,7 @@ import {
   filterQuestions,
   getDayCompletion,
   gradeObjectiveAnswer,
+  isInWrongBook,
   parseImportedProgress,
   saveInterviewSelfScore,
   saveWorkAndNotes,
@@ -179,6 +180,34 @@ test('wrong answer adds to wrong book and retry correct removes from wrong book'
   assert.equal(state.records['PY-001'].inWrongBook, false);
   assert.equal(state.records['PY-001'].wrongCount, 1);
   assert.equal(state.records['PY-001'].attempts, 2);
+});
+
+test('manual removal from wrong book keeps isCorrect=false while removing from wrong book and stats', () => {
+  let state = createEmptyProgressState();
+
+  state = submitObjectiveAttempt(state, SAMPLE_QUESTIONS[0], 'B', '2026-12-16T10:00:00Z').nextState;
+  assert.equal(state.records['PY-001'].isCorrect, false);
+  assert.equal(state.records['PY-001'].inWrongBook, true);
+  assert.equal(isInWrongBook(state.records['PY-001']), true);
+  assert.equal(computeStudyStats(SAMPLE_QUESTIONS, state.records).wrongBookCount, 1);
+
+  state = toggleQuestionFlag(state, 'PY-001', 'removeFromWrongBook', '2026-12-16T10:02:00Z');
+  assert.equal(state.records['PY-001'].isCorrect, false);
+  assert.equal(state.records['PY-001'].inWrongBook, false);
+  assert.equal(isInWrongBook(state.records['PY-001']), false);
+
+  const wrongOnly = filterQuestions(SAMPLE_QUESTIONS, state.records, { onlyWrongBook: true });
+  assert.deepEqual(wrongOnly, []);
+
+  const statsAfter = computeStudyStats(SAMPLE_QUESTIONS, state.records);
+  assert.equal(statsAfter.wrongBookCount, 0);
+  assert.equal(statsAfter.moduleBreakdown.find((m) => m.module === 'Python')?.wrongBook, 0);
+  assert.equal(statsAfter.accuracyRate, 0);
+
+  // Answering wrong again re-adds it to wrong book
+  state = submitObjectiveAttempt(state, SAMPLE_QUESTIONS[0], 'C', '2026-12-16T10:04:00Z').nextState;
+  assert.equal(isInWrongBook(state.records['PY-001']), true);
+  assert.equal(computeStudyStats(SAMPLE_QUESTIONS, state.records).wrongBookCount, 1);
 });
 
 test('flags (mastered/toReview/bookmark) and code/notes persistence work cleanly', () => {

@@ -8,6 +8,7 @@ import {
   createEmptyProgressState,
   drawRandomQuestions,
   exportProgressJson,
+  isInWrongBook,
   parseImportedProgress,
   saveInterviewSelfScore,
   saveWorkAndNotes,
@@ -104,7 +105,7 @@ export default function App() {
   const handleStartWrongPractice = (moduleFilter: 'ALL' | QuestionModule = 'ALL') => {
     const wrong = ALL_QUESTIONS.filter((q) => {
       const rec = progress.records[q.id];
-      if (!rec || !(rec.inWrongBook || rec.isCorrect === false)) return false;
+      if (!isInWrongBook(rec)) return false;
       if (moduleFilter !== 'ALL' && q.module !== moduleFilter) return false;
       return true;
     });
